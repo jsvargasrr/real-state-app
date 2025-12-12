@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Owners {
+  IdOwner    String       @id(map: "PK_Owners") @db.Uuid
+  Name       String       @db.VarChar(200)
+  Address    String       @db.VarChar(500)
+  Photo      String?      @db.VarChar(1000)
+  Birthday   DateTime     @db.Timestamptz(6)
+  CreatedAt  DateTime     @db.Timestamptz(6)
+  UpdatedAt  DateTime?    @db.Timestamptz(6)
+  Properties Properties[]
+}
+
+model Properties {
+  IdProperty     String           @id(map: "PK_Properties") @db.Uuid
+  Name           String           @db.VarChar(200)
+  Address        String           @db.VarChar(500)
+  Price          Decimal          @db.Decimal(18, 2)
+  CodeInternal   String           @unique(map: "IX_Properties_CodeInternal") @db.VarChar(50)
+  Year           Int
+  IdOwner        String           @db.Uuid
+  CreatedAt      DateTime         @db.Timestamptz(6)
+  UpdatedAt      DateTime?        @db.Timestamptz(6)
+  Owners         Owners           @relation(fields: [IdOwner], references: [IdOwner], onUpdate: NoAction, map: "FK_Properties_Owners_IdOwner")
+  PropertyImages PropertyImages[]
+  PropertyTraces PropertyTraces[]
+  Reservations   Reservations[]
+
+  @@index([IdOwner], map: "IX_Properties_IdOwner")
+}
+
+model PropertyImages {
+  IdPropertyImage String     @id(map: "PK_PropertyImages") @db.Uuid
+  IdProperty      String     @db.Uuid
+  File            String     @db.VarChar(1000)
+  Enabled         Boolean    @default(true)
+  CreatedAt       DateTime   @db.Timestamptz(6)
+  Properties      Properties @relation(fields: [IdProperty], references: [IdProperty], onDelete: Cascade, onUpdate: NoAction, map: "FK_PropertyImages_Properties_IdProperty")
+
+  @@index([IdProperty], map: "IX_PropertyImages_IdProperty")
+}
+
+model PropertyTraces {
+  IdPropertyTrace String     @id(map: "PK_PropertyTraces") @db.Uuid
+  IdProperty      String     @db.Uuid
+  DateSale        DateTime   @db.Timestamptz(6)
+  Name            String     @db.VarChar(500)
+  Value           Decimal    @db.Decimal(18, 2)
+  Tax             Decimal    @db.Decimal(18, 2)
+  CreatedAt       DateTime   @db.Timestamptz(6)
+  Properties      Properties @relation(fields: [IdProperty], references: [IdProperty], onDelete: Cascade, onUpdate: NoAction, map: "FK_PropertyTraces_Properties_IdProperty")
+
+  @@index([IdProperty], map: "IX_PropertyTraces_IdProperty")
+}
+
+model Reservations {
+  IdReservation String     @id @db.Uuid
+  IdProperty    String     @db.Uuid
+  GuestName     String     @db.VarChar(200)
+  GuestEmail    String     @db.VarChar(200)
+  CheckIn       DateTime   @db.Timestamp(6)
+  CheckOut      DateTime   @db.Timestamp(6)
+  Guests        Int
+  TotalPrice    Decimal    @db.Decimal(18, 2)
+  Status        String     @default("confirmed") @db.VarChar(50)
+  CreatedAt     DateTime   @default(now()) @db.Timestamp(6)
+  Properties    Properties @relation(fields: [IdProperty], references: [IdProperty], onDelete: Cascade, onUpdate: NoAction)
+}
